@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gamma 測驗教學版（可列印合格證書）</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #24324a;
+    }
+    .app-wrapper {
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container-box {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(255,255,255,0.96);
+      border-radius: 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      padding: 36px;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .hidden { display: none !important; }
+    .input-box {
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(102,126,234,0.10), rgba(118,75,162,0.10));
+      border: 2px solid #667eea;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .input-box label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #4f5fc7;
+    }
+    .input-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #cfd6e4;
+      font-size: 16px;
+    }
+    .input-box input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.12);
+    }
+    .button-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 26px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 12px 28px rgba(102,126,234,0.28);
+    }
+    .btn-secondary {
+      background: white;
+      color: #5b6bd5;
+      border: 2px solid #5b6bd5;
+    }
+    .btn-print {
+      background: linear-gradient(135deg, #c98a00 0%, #e2b94b 100%);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(201,138,0,0.22);
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .score-display {
+      font-size: 24px;
+      font-weight: 800;
+      color: #5c4bc8;
+    }
+    .timer-display {
+      font-size: 28px;
+      font-weight: 800;
+      color: #764ba2;
+      margin-bottom: 16px;
+    }
+    .timer-bar {
+      width: 100%;
+      height: 10px;
+      background: #e6e9ef;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .timer-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 1s linear;
+    }
+    .question-box {
+      border-left: 5px solid #667eea;
+      background: #f7f9fd;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .question-text {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #2f3950;
+      line-height: 1.6;
+    }
+    .option {
+      background: #fff;
+      border: 2px solid #d8deea;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 10px 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all .2s ease;
+    }
+    .option:hover { border-color: #667eea; background: #eef2ff; }
+    .option.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+    .option-radio {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .option.selected .option-radio::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .result-panel {
+      text-align: center;
+      background: #f7f9fd;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .answer-sheet {
+      margin-top: 28px;
+      text-align: left;
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 14px;
+    }
+    .answer-item {
+      background: #fff;
+      border-left: 4px solid #667eea;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* 證書樣式 */
+    .certificate-wrap {
+      margin-top: 22px;
+    }
+    .certificate {
+      position: relative;
+      background: linear-gradient(135deg, #fffdf7 0%, #fff8e8 100%);
+      border: 8px solid #d4af37;
+      border-radius: 14px;
+      padding: 34px 34px 28px;
+      overflow: hidden;
+    }
+    .certificate::before,
+    .certificate::after {
+      content: "";
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border: 3px solid rgba(212,175,55,.35);
+      border-radius: 18px;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .certificate::before { top: -68px; left: -68px; }
+    .certificate::after { bottom: -68px; right: -68px; }
+    .certificate-title {
+      font-size: 38px;
+      color: #b88815;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .certificate-subtitle {
+      text-align: center;
+      font-size: 18px;
+      color: #7c6330;
+      margin-bottom: 24px;
+    }
+    .certificate-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px 24px;
+      align-items: center;
+      margin: 22px 0 18px;
+    }
+    .owl-box {
+      text-align: center;
+    }
+    .certificate-content {
+      font-size: 20px;
+      line-height: 1.95;
+      color: #2d2a24;
+    }
+    .student-name {
+      display: inline-block;
+      font-size: 28px;
+      font-weight: 900;
+      color: #5e47ba;
+      padding: 0 10px 4px;
+      border-bottom: 3px solid #d7c38d;
+      margin: 0 6px;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      background: rgba(255,255,255,.8);
+    }
+    .data-table th, .data-table td {
+      border: 1px solid #dbc78a;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 17px;
+    }
+    .data-table th {
+      background: rgba(212,175,55,.15);
+      width: 24%;
+    }
+    .date-line {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 20px;
+      color: #43351a;
+      line-height: 2;
+      position: relative;
+      min-height: 90px;
+    }
+    .date-unit {
+      display: inline-block;
+      min-width: 66px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .seal {
+      position: absolute;
+      border: 5px solid rgba(196,0,0,.88);
+      color: rgba(196,0,0,.9);
+      background: rgba(255,0,0,0.05);
+      width: 128px;
+      height: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 900;
+      line-height: 1.35;
+      letter-spacing: 1px;
+      box-shadow: 0 0 0 2px rgba(255,255,255,.7) inset;
+      pointer-events: none;
+    }
+    .seal-year-month {
+      left: 50%;
+      top: 2px;
+      transform: translateX(-34%) rotate(-8deg);
+    }
+    .seal-inner {
+      padding: 8px;
+      font-size: 18px;
+    }
+    .footer-note {
+      margin-top: 18px;
+      text-align: right;
+      font-size: 16px;
+      color: #7a6a46;
+    }
+
+    @media (max-width: 720px) {
+      .container-box { padding: 22px; }
+      .certificate-grid { grid-template-columns: 1fr; }
+      .certificate-title { font-size: 30px; }
+      .certificate-content { font-size: 18px; }
+      .student-name { font-size: 24px; }
+      .seal-year-month {
+        position: static;
+        transform: rotate(-8deg);
+        margin: 12px auto 0;
+      }
+      .date-line { min-height: auto; }
+    }
+
+    @media print {
+      body {
+        background: white !important;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #certificate-print-area, #certificate-print-area * {
+        visibility: visible;
+      }
+      #certificate-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .print-hide {
+        display: none !important;
+      }
+      .certificate {
+        box-shadow: none;
+        border-width: 6px;
+        min-height: 96vh;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="container-box">
+      <div id="start-screen">
+        <h1 style="font-size:32px; text-align:center; color:#5a63d1; font-weight:900; margin-bottom:28px;">📝 Gamma 線上測驗教學版</h1>
+        <p style="text-align:center; font-size:17px; color:#4a5874; margin-bottom:28px;">完成測驗並達到合格標準後，可直接列印正式合格證書。</p>
+
+        <div class="input-box">
+          <label for="class-input">班級</label>
+          <input id="class-input" type="text" placeholder="例如：四年甲班">
+        </div>
+        <div class="input-box">
+          <label for="seat-input">座號</label>
+          <input id="seat-input" type="text" placeholder="例如：12">
+        </div>
+        <div class="input-box">
+          <label for="name-input">姓名</label>
+          <input id="name-input" type="text" placeholder="例如：王小明">
+        </div>
+        <div class="button-group">
+          <button id="start-btn" class="btn btn-primary">開始測驗</button>
+        </div>
+      </div>
+
+      <div id="test-screen" class="hidden">
+        <div class="meta-row">
+          <h2 style="font-size:28px; color:#5a63d1; font-weight:900; margin:0;">Gamma 線上測驗</h2>
+          <div class="score-display">得分：<span id="current-score">0</span> / 100</div>
+        </div>
+        <div class="timer-bar">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+        <div class="timer-display">⏱️ 剩餘時間：<span id="timer">600</span> 秒</div>
+        <div id="questions-container"></div>
+        <div class="button-group">
+          <button id="submit-btn" class="btn btn-primary">提交答卷</button>
+        </div>
+      </div>
+
+      <div id="result-screen" class="hidden">
+        <h2 style="font-size:30px; color:#5a63d1; font-weight:900; text-align:center; margin-bottom:18px;">測驗完成</h2>
+        <div class="result-panel">
+          <div style="font-size:22px; margin-bottom:10px;">總分：<span id="final-score" style="font-size:34px; font-weight:900; color:#764ba2;">0</span> / 100</div>
+          <div style="font-size:20px;">答對：<span id="correct-count" style="font-weight:900; color:#5a63d1;">0</span> / 10 題</div>
+        </div>
+        <div id="result-message" style="font-size:19px; text-align:center; padding:18px; border-radius:14px; margin-bottom:20px;"></div>
+        <div id="certificate-container"></div>
+        <div class="button-group print-hide">
+          <button id="restart-btn" class="btn btn-secondary">再測一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const config = {
+      test_title: "Gamma 線上測驗",
+      pass_score: 8,
+      encouragement_msg: "這次還差一點點，回頭看看題目，再挑戰一次，你一定會更棒。",
+      pass_msg: "恭喜通過測驗，請收下你的合格證書。",
+      duration_seconds: 600
+    };
+
+    const questionBank = [
+      {
+        question: "Gamma AI 主要用途是什麼？",
+        options: ["製作簡報、網站和文件", "編輯圖片和影片", "設計 UI / UX 介面", "開發手機 App"],
+        correct: 0
+      },
+      {
+        question: "Gamma 註冊後，初始點數大約是多少？",
+        options: ["200 點", "400 點", "600 點", "1000 點"],
+        correct: 1
+      },
+      {
+        question: "在 Gamma 中，內容主要是由哪種結構組成？",
+        options: ["頁面", "卡片", "章節", "模組"],
+        correct: 1
+      },
+      {
+        question: "在 Generate 模式中，最常見的做法是什麼？",
+        options: ["上傳壓縮檔", "輸入幾句提示詞", "安裝外掛", "匯入 Excel"],
+        correct: 1
+      },
+      {
+        question: "下列哪一個不是 Gamma 常見的編輯功能？",
+        options: ["卡片編輯", "主題切換", "AI 協助改寫", "影片轉碼"],
+        correct: 3
+      },
+      {
+        question: "想快速插入多媒體內容時，Gamma 常用哪種方式？",
+        options: ["右鍵功能表", "輸入斜線指令 /", "重開頁面", "拖曳瀏覽器分頁"],
+        correct: 1
+      },
+      {
+        question: "Gamma 支援匯入哪些內容類型？",
+        options: ["只有 Word", "Word 和 PDF", "Word 和 Markdown", "完全不支援匯入"],
+        correct: 2
+      },
+      {
+        question: "若 AI 先產生了簡報大綱，使用者能否修改？",
+        options: ["不行，只能重做", "可以，產出後可調整", "只能改標題", "只有付費版才能改"],
+        correct: 1
+      },
+      {
+        question: "在 Gamma 中分享內容，通常需要怎麼做？",
+        options: ["一定要先下載", "手動按發布或分享", "只能列印紙本", "系統會自動寄給老師"],
+        correct: 1
+      },
+      {
+        question: "這份本地版測驗網頁可以直接在哪裡開啟？",
+        options: ["記事本", "Chrome 或 Edge 瀏覽器", "Excel", "PowerPoint"],
+        correct: 1
+      }
+    ];
+
+    const startScreen = document.getElementById('start-screen');
+    const testScreen = document.getElementById('test-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const startBtn = document.getElementById('start-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const classInput = document.getElementById('class-input');
+    const seatInput = document.getElementById('seat-input');
+    const nameInput = document.getElementById('name-input');
+    const questionsContainer = document.getElementById('questions-container');
+    const currentScoreEl = document.getElementById('current-score');
+    const timerEl = document.getElementById('timer');
+    const timerBarFill = document.getElementById('timer-bar-fill');
+    const resultMessage = document.getElementById('result-message');
+    const finalScoreEl = document.getElementById('final-score');
+    const correctCountEl = document.getElementById('correct-count');
+    const certificateContainer = document.getElementById('certificate-container');
+
+    let currentAnswers = {};
+    let testData = {};
+    let timerInterval = null;
+    let timeLeft = config.duration_seconds;
+    let selectedQuestions = [];
+    let passedLatest = false;
+
+    startBtn.addEventListener('click', startTest);
+    submitBtn.addEventListener('click', submitTest);
+    restartBtn.addEventListener('click', restartTest);
+
+    function shuffle(array) {
+      const cloned = [...array];
+      for (let i = cloned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+      return cloned;
+    }
+
+    function startTest() {
+      const className = classInput.value.trim();
+      const seatNo = seatInput.value.trim();
+      const studentName = nameInput.value.trim();
+
+      if (!className || !seatNo || !studentName) {
+        alert('請先完整填寫班級、座號、姓名。');
+        return;
+      }
+
+      testData = { className, seatNo, studentName };
+      currentAnswers = {};
+      timeLeft = config.duration_seconds;
+      passedLatest = false;
+      selectedQuestions = shuffle(questionBank).slice(0, 10);
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      testScreen.classList.remove('hidden');
+
+      renderQuestions();
+      updateScore();
+      startTimer();
+    }
+
+    function renderQuestions() {
+      questionsContainer.innerHTML = '';
+      selectedQuestions.forEach((q, index) => {
+        const box = document.createElement('div');
+        box.className = 'question-box';
+
+        const optionsHtml = q.options.map((option, optIndex) => {
+          const isSelected = currentAnswers[index] === optIndex;
+          return `
+            <div class="option ${isSelected ? 'selected' : ''}" data-question="${index}" data-option="${optIndex}">
+              <div class="option-radio"></div>
+              <span>${option}</span>
+            </div>
+          `;
+        }).join('');
+
+        box.innerHTML = `
+          <div class="question-text">第 ${index + 1} 題：${q.question}</div>
+          <div>${optionsHtml}</div>
+        `;
+        questionsContainer.appendChild(box);
+      });
+
+      document.querySelectorAll('.option').forEach(option => {
+        option.addEventListener('click', function() {
+          const questionIdx = Number(this.dataset.question);
+          const optionIdx = Number(this.dataset.option);
+          currentAnswers[questionIdx] = optionIdx;
+          renderQuestions();
+          updateScore();
+        });
+      });
+    }
+
+    function updateScore() {
+      let correct = 0;
+      selectedQuestions.forEach((q, index) => {
+        if (currentAnswers[index] === q.correct) correct++;
+      });
+      currentScoreEl.textContent = correct * 10;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerEl.textContent = timeLeft;
+      timerBarFill.style.width = '100%';
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        const percentage = Math.max(0, (timeLeft / config.duration_seconds) * 100);
+        timerBarFill.style.width = percentage + '%';
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          submitTest();
+        }
+      }, 1000);
+    }
+
+    function submitTest() {
+      clearInterval(timerInterval);
+
+      let correct = 0;
+      selectedQuestions.forEach((q, index) => {
+        if (currentAnswers[index] === q.correct) correct++;
+      });
+
+      const score = correct * 10;
+      const passScore = (parseInt(config.pass_score, 10) || 8) * 10;
+      const isPassed = score >= passScore;
+      passedLatest = isPassed;
+
+      testScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      finalScoreEl.textContent = score;
+      correctCountEl.textContent = correct;
+
+      if (isPassed) {
+        resultMessage.textContent = config.pass_msg;
+        resultMessage.style.background = '#dff4df';
+        resultMessage.style.color = '#145c2e';
+        renderCertificate(testData, correct, score);
+      } else {
+        resultMessage.textContent = config.encouragement_msg;
+        resultMessage.style.background = '#fff3cd';
+        resultMessage.style.color = '#7a5914';
+        certificateContainer.innerHTML = renderAnswerSheet(false);
+      }
+    }
+
+    function renderCertificate(data, correct, score) {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = today.getMonth() + 1;
+      const day = today.getDate();
+
+      certificateContainer.innerHTML = `
+        <div class="certificate-wrap">
+          <div id="certificate-print-area" class="certificate">
+            <div class="certificate-title">合 格 證 書</div>
+            <div class="certificate-subtitle">Gamma 線上測驗教學版</div>
+
+            <div class="certificate-grid">
+              <div class="owl-box">
+                <svg viewBox="0 0 220 220" width="140" height="140" aria-label="帶學士帽的貓頭鷹插圖">
+                  <ellipse cx="110" cy="135" rx="58" ry="62" fill="#d6a56f"/>
+                  <circle cx="110" cy="76" r="50" fill="#c58d56"/>
+                  <path d="M62 56 L88 34 L90 68 Z" fill="#8b5e34" opacity=".55"/>
+                  <path d="M158 56 L132 34 L130 68 Z" fill="#8b5e34" opacity=".55"/>
+                  <ellipse cx="82" cy="78" rx="22" ry="24" fill="#fff8e8"/>
+                  <ellipse cx="138" cy="78" rx="22" ry="24" fill="#fff8e8"/>
+                  <circle cx="82" cy="80" r="12" fill="#1f2430"/>
+                  <circle cx="138" cy="80" r="12" fill="#1f2430"/>
+                  <circle cx="86" cy="75" r="4" fill="#fff"/>
+                  <circle cx="142" cy="75" r="4" fill="#fff"/>
+                  <path d="M98 102 L110 112 L122 102" fill="#d59620"/>
+                  <path d="M98 118 Q110 125 122 118" stroke="#7d552e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="66" cy="138" rx="18" ry="34" fill="#b97e47"/>
+                  <ellipse cx="154" cy="138" rx="18" ry="34" fill="#b97e47"/>
+                  <line x1="95" y1="192" x2="90" y2="206" stroke="#d5a130" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="110" y1="194" x2="110" y2="208" stroke="#d5a130" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="125" y1="192" x2="130" y2="206" stroke="#d5a130" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="58" y="18" width="104" height="12" rx="3" fill="#171717"/>
+                  <polygon points="110,8 68,24 110,40 152,24" fill="#232323"/>
+                  <circle cx="151" cy="24" r="4" fill="#e6bf4c"/>
+                  <line x1="151" y1="28" x2="166" y2="54" stroke="#e6bf4c" stroke-width="3"/>
+                  <circle cx="166" cy="57" r="5" fill="#e6bf4c"/>
+                </svg>
+              </div>
+
+              <div class="certificate-content">
+                茲證明 <span class="student-name">${escapeHtml(data.studentName)}</span><br>
+                已完成 Gamma 線上測驗，學習表現良好，
+                並達到本次測驗之合格標準，特頒此證，以資鼓勵。
+              </div>
+            </div>
+
+            <table class="data-table">
+              <tr>
+                <th>班級</th>
+                <td>${escapeHtml(data.className)}</td>
+                <th>座號</th>
+                <td>${escapeHtml(data.seatNo)}</td>
+              </tr>
+              <tr>
+                <th>答對題數</th>
+                <td>${correct} / 10 題</td>
+                <th>測驗成績</th>
+                <td>${score} 分</td>
+              </tr>
+            </table>
+
+            <div class="date-line">
+              中華民國 <span class="date-unit">${year}</span> 年 <span class="date-unit">${month}</span> 月 <span class="date-unit">${day}</span> 日
+              <div class="seal seal-year-month" aria-hidden="true">
+                <div class="seal-inner">PoPoStudio<br>工作室</div>
+              </div>
+            </div>
+
+            <div class="footer-note">PoPoStudio工作室 敬製</div>
+          </div>
+
+          <div class="button-group print-hide">
+            <button class="btn btn-print" onclick="printCertificate()">🖨️ 列印合格證書</button>
+          </div>
+
+          ${renderAnswerSheet(true)}
+        </div>
+      `;
+    }
+
+    function renderAnswerSheet(isPassed) {
+      return `
+        <div class="answer-sheet print-hide">
+          <h3 style="font-size:24px; color:#5a63d1; margin-bottom:16px;">📋 題目與答案對照表</h3>
+          ${selectedQuestions.map((q, index) => {
+            const userAnswerIdx = currentAnswers[index];
+            const isCorrect = userAnswerIdx === q.correct;
+            const statusIcon = isCorrect ? '✅' : '❌';
+            const borderColor = isCorrect ? '#2ea44f' : '#d73a49';
+            return `
+              <div class="answer-item" style="border-left-color:${borderColor}">
+                <div style="font-weight:800; margin-bottom:8px; color:#2f3950;">${statusIcon} 第 ${index + 1} 題 ${isCorrect ? '答對' : '答錯'}</div>
+                <div style="margin-bottom:8px; line-height:1.7;"><strong>題目：</strong>${q.question}</div>
+                <div style="margin-bottom:8px;"><strong>你的答案：</strong>${userAnswerIdx !== undefined ? q.options[userAnswerIdx] : '未作答'}</div>
+                <div><strong>正確答案：</strong>${q.options[q.correct]}</div>
+              </div>
+            `;
+          }).join('')}
+          ${isPassed ? '' : '<p style="margin-top:16px; color:#7a5914; font-weight:700;">未達合格標準時，不會顯示可列印證書。</p>'}
+        </div>
+      `;
+    }
+
+    function restartTest() {
+      clearInterval(timerInterval);
+      resultScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      certificateContainer.innerHTML = '';
+      currentAnswers = {};
+      selectedQuestions = [];
+      currentScoreEl.textContent = '0';
+      timerBarFill.style.width = '100%';
+    }
+
+    function printCertificate() {
+      if (!passedLatest) {
+        alert('目前尚未合格，沒有可列印的合格證書。');
+        return;
+      }
+      window.print();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
